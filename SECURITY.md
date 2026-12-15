@@ -235,18 +235,16 @@ Where practical, automations should include safe defaults, clear comments, fail-
 
 ---
 
-## Response Timeline
+## Response
 
-Pacific Northwest Computers will make a best effort to follow this timeline:
+This project is maintained by one person at Pacific Northwest Computers. Reports are read and handled as quickly as possible, but there is no guaranteed response time.
 
-| Stage | Target Timeline |
+| Stage | What to expect |
 | --- | --- |
-| Initial acknowledgment | Within 3 business days |
-| Initial review | Within 7 business days |
+| Acknowledgment | A reply confirming the report was received |
+| Review | Confirmation of whether the issue is reproduced and in scope |
 | Fix, mitigation, or status update | As soon as reasonably practical |
 | Public disclosure, if appropriate | After a fix or mitigation is available |
-
-Response times may vary depending on workload, report complexity, hardware testing requirements, and whether additional review is required.
 
 ---
 
