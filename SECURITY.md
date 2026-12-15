@@ -27,7 +27,7 @@ If formal versioned releases are added later, this section will be updated to id
 
 To report a security issue, please email:
 
-**support@pnwcomputers.com**
+**pnwcomputers@pm.me**
 
 Use a subject line similar to:
 
@@ -298,6 +298,6 @@ Use this project at your own risk. Test thoroughly before relying on it for prop
 
 For security reports:
 
-**support@pnwcomputers.com**
+**pnwcomputers@pm.me**
 
 For general documentation feedback, non-sensitive bugs, or feature requests, please use the normal GitHub issue process.
