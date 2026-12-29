@@ -6,6 +6,8 @@
 
 A professional-grade, distributed vehicle security system. This project bridges a battery-powered mobile sensor unit with a mains-powered house siren using Home Assistant and ESPHome.
 
+What works, what isn't proven yet and what comes next: [ROADMAP.md](ROADMAP.md) and [TODO.md](TODO.md).
+
 ---
 
 ## 🏗️ System Architecture

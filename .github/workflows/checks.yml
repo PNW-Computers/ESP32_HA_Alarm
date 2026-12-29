@@ -1,0 +1,32 @@
+name: Checks
+
+# Reads the configuration only. Nothing here talks to a device or to Home Assistant.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "37 13 * * 1"   # Mondays, 13:37 UTC: catches a new ESPHome release that rejects a file
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04   # its Python 3.12 is the oldest that current ESPHome accepts
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the current ESPHome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet esphome
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: ESPHome and Home Assistant YAML
+        run: python3 .github/scripts/check_config.py
+
+      - name: ROADMAP.md and TODO.md keep the shared layout
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/check_roadmap.py
