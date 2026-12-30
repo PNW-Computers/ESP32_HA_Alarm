@@ -8,14 +8,14 @@ Last checked against the code: Dec 29, 2026. The next steps, in order, are in [T
 
 **Works, with proof:**
 
-- `house_siren_wroom32.yaml` is a valid configuration: `esphome config` accepts it (ESPHome 2026.12.3, run on Dec 29, 2026). The Checks workflow repeats this with the current release. It wasn't compiled or put on a board.
+- `house_siren_wroom32.yaml` is a valid configuration: `esphome config` accepts it (ESPHome 2026.12.3, run on Dec 29, 2026). The Checks workflow repeats this with the current release. It wasn't compiled for the ESP32 or put on a board.
+- The siren's logic ran as a program on a computer, with a stand-in relay and a shorter time-out (Dec 29, 2026): the Home Assistant action turns it on, the wall button turns it off, and it turns itself off however it was turned on.
 - `ha_automations.yaml` and the Frigate files are readable YAML. Home Assistant itself hasn't checked them.
 
 **Not proven yet:**
 
-- Anything on real hardware. The README's three commissioning tests have no recorded result in this repository.
+- Anything on real hardware. The README's four commissioning tests have no recorded result in this repository.
 - The car sensor. Its published file stops before the display, radar and battery parts, so it can't be built from here.
-- Four of the published YAML pieces can't be used as they are. The Checks workflow names them, and each has an item in the to-do list.
 
 ## Milestones
 
@@ -37,4 +37,4 @@ The car unit, the siren and Home Assistant work together, with dated results.
 
 Ideas with no order yet. Nobody starts these until they move into a milestone.
 
-- A `secrets.example.yaml` listing the four secrets the ESPHome files expect (proposal)
+- A `secrets.example.yaml` listing the six secrets the ESPHome files expect (proposal)

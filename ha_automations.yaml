@@ -54,15 +54,10 @@ automation:
         entity_id: binary_sensor.car_security_sensor_car_vibration
         state: "on"
     action:
-      # Activate siren via ESPHome Script (Unit 2)
+      # Sound the siren (Unit 2). It shows the source as "Last Trigger Source".
       - service: esphome.house_siren_trigger_alarm
-        data: {}
-      # Update trigger tracking
-      - service: text_sensor.set_value
-        target:
-          entity_id: text_sensor.house_siren_last_trigger_source
         data:
-          value: "Car Intrusion"
+          source: "Car Intrusion"
       - service: notify.mobile_app_your_phone
         data:
           title: "🚨 INTRUDER — Car Alarm Active"
@@ -116,6 +111,33 @@ automation:
           action: TRIGGER_SIREN
     action:
       - service: esphome.house_siren_trigger_alarm
+        data:
+          source: "Phone"
+
+# ─────────────────────────────────────────
+# Disarming: the wall button disarms, and disarming always stops the siren
+# ─────────────────────────────────────────
+  - alias: "Car Alarm - Siren Wall Button"
+    id: car_alarm_siren_wall_button
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.house_siren_wall_kill_button
+        to: "on"
+    action:
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.car_alarm_armed
+
+  - alias: "Car Alarm - Silence When Disarmed"
+    id: car_alarm_silence_when_disarmed
+    trigger:
+      - platform: state
+        entity_id: input_boolean.car_alarm_armed
+        to: "off"
+    action:
+      - service: switch.turn_off
+        target:
+          entity_id: switch.house_siren_siren_relay
 
 # ─────────────────────────────────────────
 # AUTOMATION 6 & 7: Scheduled Windows

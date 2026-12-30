@@ -75,7 +75,24 @@ What works, what isn't proven yet and what comes next: [ROADMAP.md](ROADMAP.md) 
 
 ---
 
+## 🔑 Secrets The ESPHome Files Expect
+
+`wifi_ssid` and `wifi_password` are shared. Each unit has its own API key and OTA password:
+
+* **House siren:** `siren_api_encryption_key`, `siren_ota_password`
+* **Car sensor:** `car_api_encryption_key`, `car_ota_password`
+
+Updating a unit that already runs an earlier version? Put its current key and password under the new names first, or Home Assistant and the wireless update can't reach it.
+
+---
+
 ## 🤖 Advanced Features
+
+### 🚨 Arming & The Siren
+* **Armed or not** is one setting: the `Car Alarm Armed` helper in Home Assistant. The siren unit has no switch of its own for it.
+* **Home Assistant sounds the siren** with the action `esphome.house_siren_trigger_alarm`. The phone's **Trigger Siren** button works while disarmed too.
+* **The siren stops after 60 seconds**, whatever turned it on. The unit does this itself, also when Home Assistant is offline.
+* **The wall button** stops the siren on the unit itself, and Home Assistant then disarms. Disarming always stops the siren.
 
 ### 📡 Intelligent Power Management
 The Car Unit is designed for **Zero-Maintenance Operation**:
@@ -93,7 +110,8 @@ The Car Unit is designed for **Zero-Maintenance Operation**:
 
 1.  **Radar Calibration:** Tune LD2410 Gate Sensitivity in ESPHome to ignore movement outside car glass.
 2.  **Power Logic:** Unplug USB-C; verify the unit enters Deep Sleep and wakes on movement.
-3.  **Siren Safety:** Verify the 60-second auto-timeout script works to prevent permanent siren noise.
+3.  **Siren Safety:** Turn on **Siren Relay** in Home Assistant and verify that it turns itself off after 60 seconds.
+4.  **Siren From Home Assistant:** Run the action `esphome.house_siren_trigger_alarm` from **Developer Tools > Actions**, then press the wall button. Verify that the siren stops and **Car Alarm Armed** turns off. If a name isn't found, compare it with the ESPHome device page: a device that Home Assistant already knows keeps its old names.
 
 ---
 

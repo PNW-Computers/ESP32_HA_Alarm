@@ -17,15 +17,3 @@ automation:
         data:
           title: "Car Alarm Killed"
           message: "Alarm silenced via wall button at {{ now().strftime('%H:%M:%S') }}"
-```
-
----
-
-### B) Hardwired Button to Siren Unit (Cleanest)
-
-Add a physical momentary button wired to **GPIO13** on the house siren T-Display S3. This keeps everything on one device with no Zigbee dependency.
-
-**Wiring:**
-```
-GPIO13 → one leg of momentary button
-GND    → other leg of momentary button
