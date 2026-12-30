@@ -17,36 +17,6 @@ Anything that affects how secure the alarm is goes to Jon privately (see [SECURI
 
 ## Open
 
-### ALARM-01: The dashboard card can be pasted into Home Assistant
-
-- **Milestone:** M1
-- **Needs:** nothing
-- **From:** review of Dec 29
-- **Why:** The line `primary: !! SIREN IS ACTIVE !!` isn't valid YAML, because an unquoted `!!` starts a tag. The same card is published twice, and both copies have it.
-- **Where:** system_control_card.yaml line 55, dashboard.md line 57, .github/scripts/check_config.py
-- **Done when:** the text is in quotes in both copies, both are off `KNOWN_BROKEN`, and the Checks workflow passes.
-- **Issue:** none yet
-
-### ALARM-02: The Zigbee button file holds only its automation
-
-- **Milestone:** M1
-- **Needs:** nothing
-- **From:** review of Dec 29
-- **Why:** From line 20 on, the file is leftover notes, so it doesn't load. Those notes also wire a button to GPIO13, which is the relay's pin in `house_siren_wroom32.yaml`. The wall button there is on GPIO14.
-- **Where:** zigbee_kill_button.yaml, .github/scripts/check_config.py
-- **Done when:** the leftover notes are gone, the file is off `KNOWN_BROKEN`, the Checks workflow passes, and GPIO14 is the only pin the repository gives for the wall button.
-- **Issue:** none yet
-
-### ALARM-03: "Last Trigger Source" keeps its last value
-
-- **Milestone:** M1
-- **Needs:** nothing
-- **From:** review of Dec 29
-- **Why:** The sensor's lambda returns "None", and ESPHome runs it again every 60 seconds by default. So "Wall Button Kill" or "Auto Timeout 60s" is replaced within a minute.
-- **Where:** house_siren_wroom32.yaml lines 127 to 131
-- **Done when:** "None" is published once at start-up instead of every minute, and `esphome config` still accepts the file. Jon sees the value stay put in ALARM-07.
-- **Issue:** none yet
-
 ### ALARM-04: The Frigate examples match the current Frigate integration
 
 - **Milestone:** M1
@@ -72,7 +42,7 @@ Anything that affects how secure the alarm is goes to Jon privately (see [SECURI
 - **Milestone:** M2
 - **Needs:** Jon, server
 - **From:** review of Dec 29
-- **Why:** The names in the automations and dashboard are typed by hand, and nothing compares them with what the two ESPHome files define.
+- **Why:** The names in the automations and dashboard are typed by hand. The Checks workflow compares the siren's names with `house_siren_wroom32.yaml`. The car sensor's file isn't complete yet (ALARM-05), so its names aren't compared. A device that Home Assistant already knows keeps its old names.
 - **Where:** ha_automations.yaml, zigbee_kill_button.yaml, system_control_card.yaml, dashboard.md, house_siren_wroom32.yaml, car_security_tdisplay_s3.yaml
 - **Done when:** a check compares every name used with the names defined, and Jon has confirmed them on his Home Assistant.
 - **Issue:** private
@@ -82,11 +52,14 @@ Anything that affects how secure the alarm is goes to Jon privately (see [SECURI
 - **Milestone:** M2
 - **Needs:** Jon, hardware, server
 - **From:** README (Testing & Commissioning)
-- **Why:** The README lists three tests (radar tuning, sleep and wake, siren time-out), but nothing records that they were run.
+- **Why:** The README lists four tests (radar tuning, sleep and wake, siren time-out, siren from Home Assistant), but nothing records that they were run.
 - **Where:** README.md
 - **Done when:** each test has a date and a result from Jon's own hardware, with nothing that identifies the car, the address or the network.
 - **Issue:** none yet
 
 ## Done
 
+- ALARM-01: The dashboard card is valid YAML in both places (Dec 29, 2026)
+- ALARM-02: The Zigbee button file holds only its automation, and GPIO14 is the only pin given for the wall button (Dec 29, 2026)
+- ALARM-03: "Last Trigger Source" starts as "None" and then keeps its last value (Dec 29, 2026). Seen on a computer with a stand-in relay; ALARM-07 covers the real board.
 - ALARM-00: Configuration checks and this roadmap run on GitHub for every pull request (Dec 29, 2026)

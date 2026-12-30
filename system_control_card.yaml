@@ -52,7 +52,7 @@ cards:
         state: 'on'
     card:
       type: custom:mushroom-template-card
-      primary: !! SIREN IS ACTIVE !!
+      primary: "!! SIREN IS ACTIVE !!"
       secondary: Tap to Kill Siren Immediately
       icon: mdi:alarm-light
       icon_color: red
@@ -69,7 +69,7 @@ cards:
     entities:
       - entity: sensor.car_security_sensor_car_detection_distance
         name: Radar Range
-      - entity: text_sensor.house_siren_last_trigger_source
+      - entity: sensor.house_siren_last_trigger_source
         name: Last Alarm Trigger
       - entity: sensor.car_security_sensor_car_sensor_wifi_rssi
         name: Car Signal Strength

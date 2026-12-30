@@ -6,11 +6,14 @@
 
 esphome:
   name: house-siren
-  friendly_name: House Siren Unit
+  friendly_name: House Siren # Home Assistant builds the entity names from this
   on_boot:
     priority: 600
     then:
       - light.turn_on: status_led_blue
+      - text_sensor.template.publish:
+          id: last_trigger
+          state: "None"
 
 esp32:
   board: esp32dev
@@ -27,11 +30,22 @@ logger:
 
 api:
   encryption:
-    key: !secret api_encryption_key
+    key: !secret siren_api_encryption_key
+  actions:
+    # Home Assistant calls this as esphome.house_siren_trigger_alarm. Whether the
+    # alarm is armed is decided there (input_boolean.car_alarm_armed), not here.
+    - action: trigger_alarm
+      variables:
+        source: string
+      then:
+        - text_sensor.template.publish:
+            id: last_trigger
+            state: !lambda "return source;"
+        - switch.turn_on: siren_relay
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    password: !secret siren_ota_password
 
 # ─────────────────────────────────────────
 # STATUS LED (Built-in Blue LED on GPIO2)
@@ -68,20 +82,13 @@ switch:
             id: status_led_blue
             effect: "Alarm Pulse"
         - logger.log: "SIREN ACTIVATED"
+        - script.execute: siren_cutoff
     on_turn_off:
       then:
+        - script.stop: siren_cutoff
         - light.turn_off: status_led_blue
         - light.turn_on: status_led_blue # Back to solid on when cleared
         - logger.log: "Siren deactivated"
-
-  - platform: template
-    name: "Alarm Armed"
-    id: alarm_armed_switch
-    optimistic: true
-    restore_mode: RESTORE_DEFAULT_OFF
-    on_turn_off:
-      then:
-        - switch.turn_off: siren_relay
 
 # ─────────────────────────────────────────
 # BINARY SENSORS (Buttons)
@@ -91,7 +98,8 @@ binary_sensor:
     name: "Siren Unit WiFi Connected"
     id: wifi_connected
 
-  # ── Wall kill button — GPIO14 — Kills siren AND disarms ─────────
+  # ── Wall kill button — GPIO14 — Kills the siren ─────────────────
+  # Home Assistant disarms when this turns on (car_alarm_siren_wall_button).
   # Wiring: GPIO14 → momentary button → GND
   - platform: gpio
     pin:
@@ -105,11 +113,10 @@ binary_sensor:
     on_press:
       then:
         - switch.turn_off: siren_relay
-        - switch.turn_off: alarm_armed_switch
         - text_sensor.template.publish:
             id: last_trigger
             state: "Wall Button Kill"
-        - logger.log: "Alarm killed and disarmed via wall button"
+        - logger.log: "Siren stopped with the wall button"
 
 # ─────────────────────────────────────────
 # SENSORS & TEXT
@@ -128,27 +135,18 @@ text_sensor:
   - platform: template
     name: "Last Trigger Source"
     id: last_trigger
-    lambda: 'return {"None"};'
 
 # ─────────────────────────────────────────
 # SCRIPTS
 # ─────────────────────────────────────────
 script:
-  # Called from HA automation when car sensor triggers
-  - id: trigger_alarm
-    mode: single
+  # Starts whenever the relay turns on, whatever turned it on, and stops when it
+  # turns off. So the siren never sounds for more than 60 seconds at a time.
+  - id: siren_cutoff
+    mode: restart
     then:
-      - if:
-          condition:
-            switch.is_on: alarm_armed_switch
-          then:
-            - switch.turn_on: siren_relay
-            - delay: 60s
-            - if:
-                condition:
-                  switch.is_on: siren_relay
-                then:
-                  - switch.turn_off: siren_relay
-                  - text_sensor.template.publish:
-                      id: last_trigger
-                      state: "Auto Timeout 60s"
+      - delay: 60s
+      - text_sensor.template.publish:
+          id: last_trigger
+          state: "Auto Timeout 60s"
+      - switch.turn_off: siren_relay # last, because it stops this script

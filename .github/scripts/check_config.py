@@ -5,6 +5,9 @@ Every .yaml file and every ```yaml block in a .md file has to parse. Files that 
 ESPHome device also go through `esphome config`, with made-up secrets in a temporary folder.
 That reads the configuration only: it doesn't compile it, and no device is involved.
 
+The names that the Home Assistant files use for the house siren are compared with the names
+that its ESPHome file gives them.
+
 Run from the repository root:  pip install esphome && python3 .github/scripts/check_config.py
 """
 import base64
@@ -24,9 +27,6 @@ ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
 # too, so whoever fixes a file also takes it off this list.
 KNOWN_BROKEN = {
     "car_security_tdisplay_s3.yaml": "ALARM-05",
-    "dashboard.md, block 1": "ALARM-01",
-    "system_control_card.yaml": "ALARM-01",
-    "zigbee_kill_button.yaml": "ALARM-02",
 }
 
 
@@ -81,13 +81,30 @@ def problem_in(text):
     return None
 
 
+def siren_names(device):
+    """Return the Home Assistant names of what the siren file defines."""
+    def slug(text):
+        return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+
+    unit = slug(device["esphome"]["friendly_name"])
+    names = {f"esphome.{slug(device['esphome']['name'])}_{action['action']}" for action in device["api"]["actions"]}
+    for kind, domain in (("switch", "switch"), ("light", "light"), ("binary_sensor", "binary_sensor"),
+                         ("sensor", "sensor"), ("text_sensor", "sensor")):   # Home Assistant has no text_sensor
+        names |= {f"{domain}.{unit}_{slug(part['name'])}" for part in device.get(kind, []) if "name" in part}
+    return names
+
+
 def main():
     if not shutil.which("esphome"):
         print("::error::esphome is not installed: pip install esphome")
         return 1
     failed, seen = 0, set()
+    defined = siren_names(yaml.load((ROOT / "house_siren_wroom32.yaml").read_text(encoding="utf-8"), Loader))
     for name, text in sources():
         seen.add(name)
+        for used in sorted(set(re.findall(r"\b\w+\.house_siren_\w+", text)) - defined):
+            failed += 1
+            print(f"::error::{name}: house_siren_wroom32.yaml doesn't define {used}")
         problem, item = problem_in(text), KNOWN_BROKEN.get(name)
         if problem and item:
             print(f"known   {name}: see {item} in TODO.md")
